@@ -258,7 +258,7 @@ h1, h2, h3 { text-align: center; font-weight: 800; color: var(--azul); }
         <h3>🥛 Para Secado (≥ <span id="labelMesesSecado">6</span> meses preñez)</h3>
         <div class="acciones-lista"><button class="btn-accion btn-secado" onclick="exportarTabla('tablaSecado', 'Vacas_Secado')">📥 Exportar a Excel/CSV</button></div>
       </div>
-      <div class="tabla-container"><table class="tabla-detalles"><thead><tr><th>ID</th><th>Nº Práctico</th><th>Clasificación</th><th>Meses Gestación</th><th>Último Parto</th><th>Diagnóstico</th><th>Fecha Diagnóstico</th></tr></thead><tbody id="tablaSecado"></tbody></table></div>
+      <div class="tabla-container"><table class="tabla-detalles"><thead><tr><th>ID</th><th>Nº Práctico</th><th>Clasificación</th><th>Ubicación</th><th>Meses Gestación</th><th>Último Parto</th><th>Diagnóstico</th><th>Fecha Diagnóstico</th></tr></thead><tbody id="tablaSecado"></tbody></table></div>
     </div>
 
     <div class="card seccion-lista">
@@ -266,7 +266,7 @@ h1, h2, h3 { text-align: center; font-weight: 800; color: var(--azul); }
         <h3>🤰 Para Maternidad (≥ <span id="labelMesesMaternidad">8</span> meses preñez)</h3>
         <div class="acciones-lista"><button class="btn-accion btn-maternidad" onclick="exportarTabla('tablaMaternidad', 'Vacas_Maternidad')">📥 Exportar a Excel/CSV</button></div>
       </div>
-      <div class="tabla-container"><table class="tabla-detalles"><thead><tr><th>ID</th><th>Nº Práctico</th><th>Clasificación</th><th>Meses Gestación</th><th>Último Parto</th><th>Diagnóstico</th><th>Fecha Diagnóstico</th></tr></thead><tbody id="tablaMaternidad"></tbody></table></div>
+      <div class="tabla-container"><table class="tabla-detalles"><thead><tr><th>ID</th><th>Nº Práctico</th><th>Clasificación</th><th>Ubicación</th><th>Meses Gestación</th><th>Último Parto</th><th>Diagnóstico</th><th>Fecha Diagnóstico</th></tr></thead><tbody id="tablaMaternidad"></tbody></table></div>
     </div>
 
     <div class="card seccion-lista" id="seccionHembrasPendientes" style="display:none; border: 2px solid var(--rojo);">
@@ -636,7 +636,7 @@ function renderizarTablaSecadoMaternidad(id, datos) {
   const tbody = document.getElementById(id);
   if (!tbody) return;
   tbody.innerHTML = "";
-  if (!datos || datos.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="sin-registros">⚠️ No existen registros en esta categoría actualmente.</td></tr>'; return; }
+  if (!datos || datos.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="sin-registros">⚠️ No existen registros en esta categoría actualmente.</td></tr>'; return; }
   
   datos.forEach(row => {
     const tr = document.createElement("tr");
@@ -650,8 +650,13 @@ function renderizarTablaSecadoMaternidad(id, datos) {
     let numPracHtml = esInconsistente 
         ? `<span style="background:#d63031; color:white; padding:3px 8px; border-radius:4px; font-weight:bold;" title="Inconsistencia detectada">⚠️ ${numPrac}</span>` 
         : `<b>${numPrac}</b>`;
+
+    const diagNum = parseFloat(row.diagnostico);
+    const diagTexto = (!isNaN(diagNum) && diagNum > 0) 
+        ? `✅ ${diagNum} meses` 
+        : (row.diagnostico && row.diagnostico !== "S/D" ? `⚠️ ${row.diagnostico}` : `❌ Vacía`);
         
-    tr.innerHTML = `<td style="font-weight:bold; color:${esInconsistente ? '#900c3f' : 'var(--azul)'};">${row.ID}</td><td>${numPracHtml}</td><td>${row.clasificacion || '-'}</td><td style="font-weight:bold; font-size: 15px;">${row.edadGestacion} meses</td><td>${row.ultimoParto || '-'}</td><td>${row.diagnostico > 0 ? '✅ ' + row.diagnostico + ' meses' : '❌ Vacía'}</td><td>${row.fechaDiagnostico}</td>`;
+    tr.innerHTML = `<td style="font-weight:bold; color:${esInconsistente ? '#900c3f' : 'var(--azul)'};">${row.ID}</td><td>${numPracHtml}</td><td>${row.clasificacion || '-'}</td><td style="font-weight:600; color:#2d3436;">${row.lote || '-'}</td><td style="font-weight:bold; font-size: 15px;">${row.edadGestacion} meses</td><td>${row.ultimoParto || '-'}</td><td>${diagTexto}</td><td>${row.fechaDiagnostico}</td>`;
     tbody.appendChild(tr);
   });
 }
